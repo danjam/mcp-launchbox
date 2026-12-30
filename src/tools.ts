@@ -73,7 +73,8 @@ export const tools = [
   },
   {
     name: 'list_platforms',
-    description: 'List all platforms with game counts. Names are the exact values for platform filters in other tools.',
+    description:
+      'List all platforms with game counts. Names are the exact values for platform filters in other tools. Includes games hidden in LaunchBox.',
     inputSchema: {
       type: 'object',
       properties: {},
@@ -107,7 +108,7 @@ export const tools = [
   {
     name: 'find_duplicates',
     description:
-      'Find duplicate game entries grouped by title — includes cross-platform and same-platform duplicates. Optional query filters by fuzzy title match.',
+      'Find duplicate game entries grouped by title — includes cross-platform and same-platform duplicates. Optional query filters by fuzzy title match. Includes games hidden in LaunchBox.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -121,7 +122,7 @@ export const tools = [
   {
     name: 'get_stats',
     description:
-      'Library summary: total games, total platforms, top 10 platforms by game count, and statusCounts (all distinct progress values with counts, sorted descending). Use statusCounts to discover available status filter values.',
+      'Library summary: total games, total platforms, top 10 platforms by game count, and statusCounts (all distinct progress values with counts, sorted descending). Use statusCounts to discover available status filter values. Includes games hidden in LaunchBox.',
     inputSchema: {
       type: 'object',
       properties: {},

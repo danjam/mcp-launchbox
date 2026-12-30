@@ -143,13 +143,13 @@ Tool: `list_games`
 
 ### List Platforms
 
-List all platforms in the library with their game counts. No parameters needed.
+List all platforms in the library with their game counts. Includes games hidden in LaunchBox. No parameters needed.
 
 Tool: `list_platforms`
 
 ### Find Duplicates
 
-Find duplicate game entries grouped by title — includes cross-platform and same-platform duplicates.
+Find duplicate game entries grouped by title — includes cross-platform and same-platform duplicates. Includes games hidden in LaunchBox.
 
 Tool: `find_duplicates`
 
@@ -176,7 +176,7 @@ Tool: `random_game`
 
 ### Get Stats
 
-Get library summary statistics (total games, total platforms, top 10 platforms by game count, and status counts). `statusCounts` lists all distinct progress values with their counts, sorted descending — use it to discover what free-form status values exist in the library. No parameters needed.
+Get library summary statistics (total games, total platforms, top 10 platforms by game count, and status counts). `statusCounts` lists all distinct progress values with their counts, sorted descending — use it to discover what free-form status values exist in the library. Includes games hidden in LaunchBox. No parameters needed.
 
 Tool: `get_stats`
 
