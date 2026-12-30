@@ -68,6 +68,7 @@ This is a **Model Context Protocol (MCP) server** that wraps a local LaunchBox g
 **Response conventions:**
 - `playTime` is always `{seconds, hours}` (hours rounded to 1 decimal)
 - `get_game_details` returns camelCase keys, `genres` as an array (split from semicolons), empty strings as `null`, `versions` array when alternate versions exist
+- `get_game_details` names its ratings `ageRating` (LaunchBox's `Rating`), `communityRating` (`CommunityStarRating`) and `myRating` (`StarRatingFloat`). LaunchBox stores 0 for no rating, so 0 becomes `null`
 - `source` only reflects the import origin of the primary entry — `versions` shows all owned storefronts/variants
 - `search_games` results include `exactMatch: true` when the normalised query equals the normalised title; confidence is penalised when a query token only matches as a substring of a title token (e.g. "Doom" → "Doomblade" gets ~0.75x penalty)
 - `search_games` and `check_library` accept an optional `exact` param for exact title-map matching only — no fuzzy search, no normalisation, no prefix fallback

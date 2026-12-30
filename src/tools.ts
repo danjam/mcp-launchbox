@@ -60,7 +60,7 @@ export const tools = [
   {
     name: 'get_game_details',
     description:
-      "Get details for a game by ID. starRating and communityStarRating are 0–5, progress is free-form. versions lists storefronts, regions, and ports — source only reflects the primary entry's import origin.",
+      "Get details for a game by ID. myRating is the user's own score and communityRating is other LaunchBox users', both out of 5 and null when unrated. ageRating is the age rating, not a score. progress is free-form. versions lists storefronts, regions, and ports — source only reflects the primary entry's import origin.",
     inputSchema: {
       type: 'object',
       properties: {
