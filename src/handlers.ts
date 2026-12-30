@@ -356,14 +356,22 @@ export function createHandlers(
   }
 
   function handleRandomGame(args: Record<string, unknown>): ToolResult {
+    const limit = parseLimit(args.limit, 1);
+    if (typeof limit !== 'number') return limit;
+
     const filtered = applyFilters(args);
     if ('ok' in filtered) return filtered;
 
-    if (filtered.length === 0) return ok(JSON.stringify({ game: null, matchPool: 0 }));
+    // Partial Fisher-Yates: each pick swaps out of the remaining pool, so no game repeats.
+    const pool = [...filtered];
+    const count = Math.min(limit, pool.length);
+    for (let i = 0; i < count; i++) {
+      const j = i + Math.floor(Math.random() * (pool.length - i));
+      [pool[i], pool[j]] = [pool[j] as Game, pool[i] as Game];
+    }
 
-    const pick = filtered[Math.floor(Math.random() * filtered.length)] as Game;
-    const game = compactListResult(pick);
-    return ok(JSON.stringify({ game, matchPool: filtered.length }));
+    const games = pool.slice(0, count).map(compactListResult);
+    return ok(JSON.stringify({ games, matchPool: pool.length }));
   }
 
   async function handleReloadLibrary(): Promise<ToolResult> {

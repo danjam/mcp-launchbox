@@ -682,17 +682,18 @@ describe('list_games', () => {
 describe('random_game', () => {
   const { handlers } = setup();
 
-  it('returns a game from the library', async () => {
+  it('returns one game by default', async () => {
     const result = await handlers.random_game({});
     assert.equal(result.ok, true);
     if (result.ok) {
       const parsed = JSON.parse(result.text);
-      assert.ok(parsed.game);
-      assert.ok(parsed.game.id);
-      assert.ok(parsed.game.title);
-      assert.ok(parsed.game.platform);
-      assert.ok('dateAdded' in parsed.game);
-      assert.ok('lastPlayedDate' in parsed.game);
+      assert.equal(parsed.games.length, 1);
+      const [game] = parsed.games;
+      assert.ok(game.id);
+      assert.ok(game.title);
+      assert.ok(game.platform);
+      assert.ok('dateAdded' in game);
+      assert.ok('lastPlayedDate' in game);
       assert.equal(parsed.matchPool, 7);
     }
   });
@@ -702,7 +703,7 @@ describe('random_game', () => {
     assert.equal(result.ok, true);
     if (result.ok) {
       const parsed = JSON.parse(result.text);
-      assert.equal(parsed.game.platform, 'Linux');
+      assert.equal(parsed.games[0].platform, 'Linux');
       assert.equal(parsed.matchPool, 1);
     }
   });
@@ -712,18 +713,53 @@ describe('random_game', () => {
     assert.equal(result.ok, true);
     if (result.ok) {
       const parsed = JSON.parse(result.text);
-      assert.ok(['Half-Life 2', 'Portal'].includes(parsed.game.title));
+      assert.ok(['Half-Life 2', 'Portal'].includes(parsed.games[0].title));
       assert.equal(parsed.matchPool, 2);
     }
   });
 
-  it('returns null game when no matches', async () => {
+  it('returns no games when nothing matches', async () => {
     const result = await handlers.random_game({ platform: 'Virtual Boy' });
     assert.equal(result.ok, true);
     if (result.ok) {
       const parsed = JSON.parse(result.text);
-      assert.equal(parsed.game, null);
+      assert.deepEqual(parsed.games, []);
       assert.equal(parsed.matchPool, 0);
+    }
+  });
+
+  it('returns as many different games as limit asks for', async () => {
+    for (let i = 0; i < 50; i++) {
+      const parsed = JSON.parse((await handlers.random_game({ limit: 5 })).text);
+      assert.equal(parsed.games.length, 5);
+      assert.equal(new Set(parsed.games.map((g) => g.id)).size, 5);
+      assert.equal(parsed.matchPool, 7);
+    }
+  });
+
+  it('returns every match when limit is higher', async () => {
+    const parsed = JSON.parse((await handlers.random_game({ status: 'Active / In Progress', limit: 20 })).text);
+    assert.deepEqual(parsed.games.map((g) => g.title).sort(), ['Half-Life 2', 'Portal']);
+    assert.equal(parsed.matchPool, 2);
+  });
+
+  it('can pick any game', async () => {
+    const seen = new Set();
+    for (let i = 0; i < 500; i++) {
+      seen.add(JSON.parse((await handlers.random_game({})).text).games[0].id);
+    }
+    assert.equal(seen.size, 7);
+  });
+
+  it('leaves the library order alone', async () => {
+    const before = (await handlers.list_games({ sort: 'playTime' })).text;
+    await handlers.random_game({ limit: 7 });
+    assert.equal((await handlers.list_games({ sort: 'playTime' })).text, before);
+  });
+
+  it('rejects an invalid limit', async () => {
+    for (const limit of [0, -1, 1.5, 'lots']) {
+      assert.equal((await handlers.random_game({ limit })).ok, false);
     }
   });
 

@@ -157,12 +157,13 @@ Tool: `find_duplicates`
 
 ### Random Game
 
-Pick a random game from the library, optionally filtered. Use for "what should I play?" or "surprise me" queries. Returns a single game (same shape as `list_games` results) plus `matchPool` showing how many games matched the filters. Returns `null` game when no matches.
+Pick one or more random games from the library, optionally filtered. Use for "what should I play?" or "surprise me" queries, or with `limit` to sample a long list. Returns `games` (same shape as `list_games` results, no repeats) plus `matchPool` showing how many games matched the filters. `games` is empty when nothing matches, and holds every match when there are fewer than `limit`.
 
 Tool: `random_game`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
+| `limit` | number | No | How many games to pick (default 1) |
 | `platform` | string | No | Platform (e.g. 'Windows', 'Arcade') |
 | `installed` | boolean | No | true = installed only, false = uninstalled only, omit = all |
 | `favorite` | boolean | No | true = favorites only, false = non-favorites only, omit = all |
