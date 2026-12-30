@@ -769,6 +769,72 @@ describe('random_game', () => {
   });
 });
 
+describe('hidden games', () => {
+  const { handlers, state } = setup();
+  for (const g of state.library.games) if (['ccc-333', 'ddd-444'].includes(g.ID)) g.Hide = true;
+  const call = async (tool, args) => JSON.parse((await handlers[tool](args)).text);
+  const ids = (list) => list.map((g) => g.id).sort();
+
+  it('list_games leaves them out by default', async () => {
+    for (const args of [{}, { hidden: 'exclude' }]) {
+      const { total, results } = await call('list_games', args);
+      assert.equal(total, 5);
+      assert.ok(results.every((g) => !('hidden' in g)));
+    }
+  });
+
+  it('list_games can include them, marked', async () => {
+    const { total, results } = await call('list_games', { hidden: 'include' });
+    assert.equal(total, 7);
+    assert.deepEqual(ids(results.filter((g) => g.hidden === true)), ['ccc-333', 'ddd-444']);
+  });
+
+  it('list_games can show only them', async () => {
+    const { total, results } = await call('list_games', { hidden: 'only' });
+    assert.equal(total, 2);
+    assert.deepEqual(ids(results), ['ccc-333', 'ddd-444']);
+  });
+
+  it('random_game follows the same setting', async () => {
+    assert.equal((await call('random_game', { limit: 20 })).matchPool, 5);
+    assert.equal((await call('random_game', { limit: 20, hidden: 'include' })).matchPool, 7);
+    assert.deepEqual(ids((await call('random_game', { limit: 20, hidden: 'only' })).games), ['ccc-333', 'ddd-444']);
+  });
+
+  it('search_games follows the same setting, fuzzy and exact', async () => {
+    for (const exact of [false, true]) {
+      assert.deepEqual((await call('search_games', { query: 'Portal', exact })).results, []);
+      const [found] = (await call('search_games', { query: 'Portal', exact, hidden: 'include' })).results;
+      assert.equal(found.id, 'ccc-333');
+      assert.equal(found.hidden, true);
+      assert.equal((await call('search_games', { query: 'DOOM', exact, hidden: 'only' })).results.length, 0);
+    }
+  });
+
+  it('check_library always finds them, marked', async () => {
+    const { results, summary } = await call('check_library', { games: ['Portal', 'DOOM'] });
+    assert.equal(summary.owned, 2);
+    assert.equal(results[0].matches[0].hidden, true);
+    assert.ok(!('hidden' in results[1].matches[0]));
+  });
+
+  it('check_library marks hidden near misses', async () => {
+    const { results } = await call('check_library', { games: ['Behind the Frame: The Finest Scenery'] });
+    const miss = results[0].nearMisses.find((m) => m.title === 'Behind the Frame');
+    assert.equal(miss.hidden, true);
+  });
+
+  it('rejects an unknown value', async () => {
+    for (const tool of ['search_games', 'list_games', 'random_game']) {
+      for (const hidden of ['yes', true]) {
+        const result = await handlers[tool]({ query: 'Portal', hidden });
+        assert.equal(result.ok, false);
+        assert.match(result.message, /exclude, include, only/);
+      }
+    }
+  });
+});
+
 describe('list_platforms', () => {
   const { handlers } = setup();
 

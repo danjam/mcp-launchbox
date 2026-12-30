@@ -5,6 +5,12 @@ const STATUS_SCHEMA = {
   description: 'Progress status (OR logic for arrays)',
 } as const;
 
+const HIDDEN_SCHEMA = {
+  type: 'string',
+  enum: ['exclude', 'include', 'only'],
+  description: 'Games hidden in LaunchBox (default "exclude")',
+} as const;
+
 export const tools = [
   {
     name: 'search_games',
@@ -17,6 +23,7 @@ export const tools = [
         platform: { type: 'string', description: "Platform (e.g. 'Windows', 'Arcade')" },
         installed: { type: 'boolean', description: 'true = installed only, false = uninstalled only, omit = all' },
         favorite: { type: 'boolean', description: 'true = favorites only, false = non-favorites only, omit = all' },
+        hidden: HIDDEN_SCHEMA,
         limit: { type: 'integer', description: 'Max results (default 25, max 100)' },
         exact: {
           type: 'boolean',
@@ -30,7 +37,7 @@ export const tools = [
   {
     name: 'check_library',
     description:
-      'Batch-check which games from a list are in the library — use instead of calling search_games per title. Only matches with confidence ≥0.85 count. When no match is found, nearMisses lists up to 5 candidates — nearMisses with `shorterTitle: true` indicate a shorter version of the title exists (search the shorter title to confirm). Results exclude storefront/version info — use get_game_details for that. Omit platform to check across all platforms (recommended for bundles).',
+      'Batch-check which games from a list are in the library — use instead of calling search_games per title. Only matches with confidence ≥0.85 count. When no match is found, nearMisses lists up to 5 candidates — nearMisses with `shorterTitle: true` indicate a shorter version of the title exists (search the shorter title to confirm). Results exclude storefront/version info — use get_game_details for that. Games hidden in LaunchBox are always checked, and marked hidden: true. Omit platform to check across all platforms (recommended for bundles).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -83,6 +90,7 @@ export const tools = [
         platform: { type: 'string', description: "Platform (e.g. 'Windows', 'Arcade')" },
         installed: { type: 'boolean', description: 'true = installed only, false = uninstalled only, omit = all' },
         favorite: { type: 'boolean', description: 'true = favorites only, false = non-favorites only, omit = all' },
+        hidden: HIDDEN_SCHEMA,
         sort: {
           type: 'string',
           enum: ['title', 'dateAdded', 'lastPlayedDate', 'playTime'],
@@ -131,6 +139,7 @@ export const tools = [
         platform: { type: 'string', description: "Platform (e.g. 'Windows', 'Arcade')" },
         installed: { type: 'boolean', description: 'true = installed only, false = uninstalled only, omit = all' },
         favorite: { type: 'boolean', description: 'true = favorites only, false = non-favorites only, omit = all' },
+        hidden: HIDDEN_SCHEMA,
         status: STATUS_SCHEMA,
       },
     },
