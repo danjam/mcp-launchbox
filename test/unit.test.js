@@ -647,16 +647,19 @@ describe('list_games', () => {
   });
 
   it('filters by status array (OR logic)', async () => {
-    const result = await handlers.list_games({ status: ['Active / In Progress', 'Completed'] });
+    const { handlers, state } = setup();
+    state.library.gamesById.get('eee-555').Progress = 'Done / Completed';
+    state.library.distinctStatuses.push('Done / Completed');
+    const result = await handlers.list_games({ status: ['Active / In Progress', 'Done / Completed'] });
     assert.equal(result.ok, true);
     if (result.ok) {
       const parsed = JSON.parse(result.text);
-      assert.equal(parsed.total, 2);
+      assert.equal(parsed.total, 3);
     }
   });
 
-  it('returns empty results for non-matching status', async () => {
-    const result = await handlers.list_games({ status: 'Completed' });
+  it('returns empty results when no game matches a valid status', async () => {
+    const result = await handlers.list_games({ status: 'Active / In Progress', platform: 'Linux' });
     assert.equal(result.ok, true);
     if (result.ok) {
       const parsed = JSON.parse(result.text);
@@ -766,6 +769,24 @@ describe('random_game', () => {
   it('rejects invalid status', async () => {
     const result = await handlers.random_game({ status: 123 });
     assert.equal(result.ok, false);
+  });
+});
+
+describe('unknown status', () => {
+  const { handlers } = setup();
+
+  it('is an error that lists the valid ones', async () => {
+    for (const tool of ['list_games', 'random_game']) {
+      const result = await handlers[tool]({ status: 'In Progress' });
+      assert.equal(result.ok, false);
+      assert.equal(result.message, 'Unknown status "In Progress". Valid statuses: Active / In Progress');
+    }
+  });
+
+  it('is an error when only one of several is wrong', async () => {
+    const result = await handlers.list_games({ status: ['Active / In Progress', 'Nope', ''] });
+    assert.equal(result.ok, false);
+    assert.match(result.message, /^Unknown status "Nope", ""\. /);
   });
 });
 

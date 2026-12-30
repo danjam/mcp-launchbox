@@ -276,6 +276,12 @@ export function createHandlers(
       } else {
         return fail('status must be a string or array of strings');
       }
+      const valid = state.library.distinctStatuses;
+      const unknown = statusFilter.filter((s) => !valid.includes(s));
+      if (unknown.length > 0) {
+        const names = unknown.map((s) => `"${s}"`).join(', ');
+        return fail(`Unknown status ${names}. Valid statuses: ${valid.join(', ')}`);
+      }
     }
 
     const { installed, favorite } = args;
