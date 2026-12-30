@@ -522,8 +522,9 @@ describe('get_game_details', () => {
       assert.equal(parsed.developer, 'Valve');
       assert.deepEqual(parsed.genres, ['FPS']);
       assert.deepEqual(parsed.playTime, { seconds: 3600, hours: 1 });
-      assert.equal(parsed.communityStarRating, 4.5);
-      assert.equal(parsed.starRating, 5);
+      assert.equal(parsed.communityRating, 4.5);
+      assert.equal(parsed.myRating, 5);
+      for (const old of ['rating', 'communityStarRating', 'starRating']) assert.ok(!(old in parsed));
       assert.equal(parsed.databaseId, 203774);
       assert.equal(parsed.maxPlayers, null);
       assert.equal(parsed.notes, undefined);
@@ -769,6 +770,24 @@ describe('random_game', () => {
   it('rejects invalid status', async () => {
     const result = await handlers.random_game({ status: 123 });
     assert.equal(result.ok, false);
+  });
+});
+
+describe('ratings', () => {
+  const { handlers, state } = setup();
+  const details = async (id) => JSON.parse((await handlers.get_game_details({ id })).text);
+
+  it('are null when there is no rating', async () => {
+    state.library.gamesById.get('bbb-222').CommunityStarRating = 0;
+    const game = await details('bbb-222');
+    assert.equal(game.ageRating, null);
+    assert.equal(game.communityRating, null);
+    assert.equal(game.myRating, null);
+  });
+
+  it('returns the age rating as text', async () => {
+    state.library.gamesById.get('aaa-111').Rating = 'M - Mature';
+    assert.equal((await details('aaa-111')).ageRating, 'M - Mature');
   });
 });
 
