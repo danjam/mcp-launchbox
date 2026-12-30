@@ -649,7 +649,7 @@ describe('list_games', () => {
   it('filters by status array (OR logic)', async () => {
     const { handlers, state } = setup();
     state.library.gamesById.get('eee-555').Progress = 'Done / Completed';
-    state.library.distinctStatuses.push('Done / Completed');
+    state.library.statusCounts.push({ status: 'Done / Completed', count: 1 });
     const result = await handlers.list_games({ status: ['Active / In Progress', 'Done / Completed'] });
     assert.equal(result.ok, true);
     if (result.ok) {
@@ -779,8 +779,15 @@ describe('unknown status', () => {
     for (const tool of ['list_games', 'random_game']) {
       const result = await handlers[tool]({ status: 'In Progress' });
       assert.equal(result.ok, false);
-      assert.equal(result.message, 'Unknown status "In Progress". Valid statuses: Active / In Progress');
+      assert.equal(result.message, 'Unknown status "In Progress". Valid statuses: No Status, Active / In Progress');
     }
+  });
+
+  it('does not apply to "No Status", which finds games with an empty status', async () => {
+    const parsed = JSON.parse((await handlers.list_games({ status: 'No Status' })).text);
+    assert.equal(parsed.total, 5);
+    const both = JSON.parse((await handlers.list_games({ status: ['No Status', 'Active / In Progress'] })).text);
+    assert.equal(both.total, 7);
   });
 
   it('is an error when only one of several is wrong', async () => {
