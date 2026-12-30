@@ -30,6 +30,18 @@ export function requireString(name: string, val: unknown): string | ToolResult {
   return fail(`${name} is required (non-empty string)`);
 }
 
+const HIDDEN_MODES = ['exclude', 'include', 'only'] as const;
+export type HiddenMode = (typeof HIDDEN_MODES)[number];
+
+export function parseHidden(val: unknown): HiddenMode | ToolResult {
+  if (val === undefined || val === null) return 'exclude';
+  return HIDDEN_MODES.find((m) => m === val) ?? fail(`hidden must be one of: ${HIDDEN_MODES.join(', ')}`);
+}
+
+export function matchesHidden(game: Game, mode: HiddenMode): boolean {
+  return mode === 'include' || game.Hide === (mode === 'only');
+}
+
 export function normaliseTitle(title: string): string {
   return title
     .toLowerCase()
@@ -124,6 +136,7 @@ export interface CompactGame {
   platform: string;
   installed: boolean;
   playTime: { seconds: number; hours: number };
+  hidden?: true;
   confidence?: number;
   exactMatch?: boolean;
 }
@@ -136,6 +149,7 @@ export function compactResult(game: Game, confidence?: number, exactMatch?: bool
     installed: game.Installed,
     playTime: formatPlayTime(game.PlayTime),
   };
+  if (game.Hide) result.hidden = true;
   if (confidence !== undefined) result.confidence = confidence;
   if (exactMatch) result.exactMatch = true;
   return result;

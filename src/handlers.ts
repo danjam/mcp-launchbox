@@ -9,8 +9,10 @@ import {
   fail,
   formatPlayTime,
   fuseConfidence,
+  matchesHidden,
   normaliseTitle,
   ok,
+  parseHidden,
   parseLimit,
   parseOffset,
   requireString,
@@ -45,8 +47,12 @@ export function createHandlers(
     const exact = args.exact === true;
     const installed = args.installed;
     const favorite = args.favorite;
+    const hidden = parseHidden(args.hidden);
+    if (typeof hidden === 'object') return hidden;
     const matchesFilters = (g: Game) =>
-      (installed === undefined || g.Installed === installed) && (favorite === undefined || g.Favorite === favorite);
+      (installed === undefined || g.Installed === installed) &&
+      (favorite === undefined || g.Favorite === favorite) &&
+      matchesHidden(g, hidden);
 
     if (exact) {
       let candidates = state.library.gamesByTitle.get(query.toLowerCase()) ?? [];
@@ -148,8 +154,8 @@ export function createHandlers(
       const NEAR_MISS_FLOOR = 0.4;
       const matches: ReturnType<typeof compactResult>[] = [];
       const nearMisses: (
-        | { title: string; platform: string; confidence: number }
-        | { title: string; platform: string; shorterTitle: true }
+        | { title: string; platform: string; hidden?: true; confidence: number }
+        | { title: string; platform: string; hidden?: true; shorterTitle: true }
       )[] = [];
 
       const MAX_MATCHES = 25;
@@ -163,7 +169,12 @@ export function createHandlers(
         if (rawConfidence >= CONFIDENCE_THRESHOLD && penalty === 1.0) {
           if (matches.length < MAX_MATCHES) matches.push(compactResult(r.item, confidence));
         } else if (nearMisses.length < 5) {
-          nearMisses.push({ title: r.item.Title, platform: r.item.Platform, confidence });
+          nearMisses.push({
+            title: r.item.Title,
+            platform: r.item.Platform,
+            ...(r.item.Hide && { hidden: true }),
+            confidence,
+          });
         }
       }
 
@@ -186,7 +197,12 @@ export function createHandlers(
           }
           for (const g of prefixCandidates) {
             if (nearMisses.length >= 5) break;
-            nearMisses.push({ title: g.Title, platform: g.Platform, shorterTitle: true });
+            nearMisses.push({
+              title: g.Title,
+              platform: g.Platform,
+              ...(g.Hide && { hidden: true }),
+              shorterTitle: true,
+            });
           }
           break;
         }
@@ -263,6 +279,8 @@ export function createHandlers(
     }
 
     const { installed, favorite } = args;
+    const hidden = parseHidden(args.hidden);
+    if (typeof hidden === 'object') return hidden;
     const source = platform ? (state.library.byPlatform.get(platform) ?? []) : state.library.games;
     const filtered: Game[] = [];
     for (const g of source) {
@@ -270,6 +288,7 @@ export function createHandlers(
       if (installed === false && g.Installed) continue;
       if (favorite === true && !g.Favorite) continue;
       if (favorite === false && g.Favorite) continue;
+      if (!matchesHidden(g, hidden)) continue;
       if (statusFilter && !statusFilter.includes(g.Progress)) continue;
       filtered.push(g);
     }

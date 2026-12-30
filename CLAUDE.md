@@ -77,6 +77,8 @@ This is a **Model Context Protocol (MCP) server** that wraps a local LaunchBox g
 - `list_games` returns `{ total, results }` where results are compact game objects without confidence but with `dateAdded` and `lastPlayedDate` fields; supports filters (`platform`, `installed`, `favorite`, `status`), sort (`title`, `dateAdded`, `lastPlayedDate`, `playTime`), and pagination (`limit`, `offset`)
 - `list_games` `status` filter accepts a string or array of strings (OR logic); matches against `game.Progress` exactly
 - `random_game` returns `{ games, matchPool }` — same compact shape as `list_games` results; `limit` sets how many (default 1), with no repeats; `games` is empty when no matches; shares filter logic with `list_games` via `applyFilters`
+- `search_games`, `list_games` and `random_game` take `hidden`: `exclude` (default), `include` or `only`. `check_library` always finds hidden games, as they're still owned. A hidden game carries `hidden: true` in compact results and nearMisses; the field is left out otherwise
+- `get_stats`, `list_platforms` and `find_duplicates` count hidden games
 - `get_stats` includes `statusCounts` — all distinct progress values with counts, sorted descending
 - `reload_library` returns `added`/`removed` arrays (id, title, platform) showing what changed since the previous load; omitted on first load
 - `reload_library` sends `notifications/tools/list_changed` if the set of distinct status values changed, so clients re-fetch tool schemas with updated status descriptions
