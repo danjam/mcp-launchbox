@@ -21,6 +21,12 @@ function toBool(val: unknown): boolean {
   return val === true || val === 'true';
 }
 
+// LaunchBox only sets Installed on storefront games. Emulated games and PC games
+// added by hand leave it empty, and they're ready to play.
+function toInstalled(val: unknown): boolean {
+  return toStr(val) === '' || toBool(val);
+}
+
 function toStr(val: unknown): string {
   if (val === undefined || val === null || val === '') return '';
   return String(val);
@@ -64,7 +70,7 @@ function extractGame(raw: Record<string, unknown>): Game {
     PlayTime: toNum(raw.PlayTime),
     LastPlayedDate: lastPlayed.startsWith('1970-') ? '' : lastPlayed,
     DateAdded: toStr(raw.DateAdded),
-    Installed: toBool(raw.Installed),
+    Installed: toInstalled(raw.Installed),
     Completed: toBool(raw.Completed),
     Progress: intern(raw.Progress),
   };
@@ -75,7 +81,7 @@ function extractVersion(raw: Record<string, unknown>): { gameId: string; version
   const version = toStr(raw.Version);
   if (!gameId || !version) return undefined;
   const region = toStr(raw.Region);
-  const entry: GameVersion = { version, installed: toBool(raw.Installed) };
+  const entry: GameVersion = { version, installed: toInstalled(raw.Installed) };
   if (region) (entry as { region: string }).region = region;
   return { gameId, version: entry };
 }

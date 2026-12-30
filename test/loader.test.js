@@ -153,7 +153,7 @@ describe('loadGames', () => {
         Favorite: 'true',
         Hide: 'false',
         Broken: true,
-        Installed: '',
+        Installed: 'false',
         Completed: 'true',
       }]),
     );
@@ -164,6 +164,29 @@ describe('loadGames', () => {
     assert.equal(g.Broken, true);
     assert.equal(g.Installed, false);
     assert.equal(g.Completed, true);
+  });
+
+  it('treats an empty or missing Installed as installed', async () => {
+    await writeFile(
+      join(dir, 'Test.xml'),
+      `<LaunchBox>
+        <Game><ID>empty</ID><Title>Empty</Title><Platform>Test</Platform><Installed /></Game>
+        <Game><ID>missing</ID><Title>Missing</Title><Platform>Test</Platform></Game>
+        <Game><ID>yes</ID><Title>Yes</Title><Platform>Test</Platform><Installed>true</Installed></Game>
+        <Game><ID>no</ID><Title>No</Title><Platform>Test</Platform><Installed>false</Installed></Game>
+        <AdditionalApplication><GameID>empty</GameID><Version>Rom</Version></AdditionalApplication>
+        <AdditionalApplication><GameID>empty</GameID><Version>Steam</Version><Installed>false</Installed></AdditionalApplication>
+      </LaunchBox>`,
+    );
+    const { gamesById, versionsByGameId } = await loadGames(dir);
+    assert.equal(gamesById.get('empty').Installed, true);
+    assert.equal(gamesById.get('missing').Installed, true);
+    assert.equal(gamesById.get('yes').Installed, true);
+    assert.equal(gamesById.get('no').Installed, false);
+    assert.deepEqual(
+      versionsByGameId.get('empty').map((v) => [v.version, v.installed]),
+      [['Rom', true], ['Steam', false]],
+    );
   });
 
   it('coerces numeric fields correctly', async () => {

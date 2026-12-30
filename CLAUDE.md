@@ -49,6 +49,7 @@ This is a **Model Context Protocol (MCP) server** that wraps a local LaunchBox g
 - All XML is parsed and loaded into memory at startup (async parallel I/O)
 - Games with no ID, no title, no platform, or duplicate IDs are skipped with per-game and aggregate warnings to stderr
 - `LastPlayedDate` values starting with `1970-` are normalised to empty (LaunchBox uses `1970-01-02` as a sentinel for "never played")
+- `Installed` is only set by LaunchBox for storefront games. Empty or missing counts as installed (emulated games, and PC games added by hand)
 - Non-numeric field values are counted and logged as an aggregate warning (not per-game)
 - File I/O errors and XML parse errors are reported separately with distinct messages; ENOENT and ENOTDIR get helpful error messages
 - XML files with non-`<LaunchBox>` root elements are warned and skipped
