@@ -123,10 +123,11 @@ export const tools = [
   {
     name: 'random_game',
     description:
-      'Pick a random game, optionally filtered. For "what should I play?" or "surprise me". Returns one game (same shape as list_games) or null, plus matchPool (total games matching filters).',
+      'Pick one or more random games, optionally filtered. For "what should I play?" or "surprise me". Returns games (same shape as list_games, no repeats, empty when nothing matches) plus matchPool (total games matching filters). Use limit for a random sample of a long list.',
     inputSchema: {
       type: 'object',
       properties: {
+        limit: { type: 'integer', description: 'How many games to pick (default 1)' },
         platform: { type: 'string', description: "Platform (e.g. 'Windows', 'Arcade')" },
         installed: { type: 'boolean', description: 'true = installed only, false = uninstalled only, omit = all' },
         favorite: { type: 'boolean', description: 'true = favorites only, false = non-favorites only, omit = all' },
