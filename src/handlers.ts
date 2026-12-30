@@ -276,6 +276,12 @@ export function createHandlers(
       } else {
         return fail('status must be a string or array of strings');
       }
+      const valid = state.library.statusCounts.map((s) => s.status);
+      const unknown = statusFilter.filter((s) => !valid.includes(s));
+      if (unknown.length > 0) {
+        const names = unknown.map((s) => `"${s}"`).join(', ');
+        return fail(`Unknown status ${names}. Valid statuses: ${valid.join(', ')}`);
+      }
     }
 
     const { installed, favorite } = args;
@@ -289,7 +295,7 @@ export function createHandlers(
       if (favorite === true && !g.Favorite) continue;
       if (favorite === false && g.Favorite) continue;
       if (!matchesHidden(g, hidden)) continue;
-      if (statusFilter && !statusFilter.includes(g.Progress)) continue;
+      if (statusFilter && !statusFilter.includes(g.Progress || 'No Status')) continue;
       filtered.push(g);
     }
     return filtered;

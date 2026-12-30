@@ -136,7 +136,7 @@ Tool: `list_games`
 | `installed` | boolean | No | true = installed only, false = uninstalled only, omit = all |
 | `favorite` | boolean | No | true = favorites only, false = non-favorites only, omit = all |
 | `hidden` | string | No | Games hidden in LaunchBox: `exclude` (default), `include` or `only` |
-| `status` | string \| string[] | No | Progress status (OR logic for arrays) |
+| `status` | string \| string[] | No | Progress status (OR logic for arrays). Must match a status in the library exactly, or you get an error listing them |
 | `sort` | string | No | Sort order; default "title". dateAdded/lastPlayedDate: most recent first; playTime: most played first |
 | `limit` | number | No | Max results (default 25) |
 | `offset` | number | No | Results to skip (default 0) |
@@ -172,7 +172,7 @@ Tool: `random_game`
 | `installed` | boolean | No | true = installed only, false = uninstalled only, omit = all |
 | `favorite` | boolean | No | true = favorites only, false = non-favorites only, omit = all |
 | `hidden` | string | No | Games hidden in LaunchBox: `exclude` (default), `include` or `only` |
-| `status` | string \| string[] | No | Progress status (OR logic for arrays) |
+| `status` | string \| string[] | No | Progress status (OR logic for arrays). Must match a status in the library exactly, or you get an error listing them |
 
 ### Get Stats
 

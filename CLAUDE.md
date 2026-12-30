@@ -75,7 +75,7 @@ This is a **Model Context Protocol (MCP) server** that wraps a local LaunchBox g
 - `check_library` includes `nearMisses` (up to 5 candidates) when `matches` is empty; fuzzy nearMisses carry confidence 0.40–0.84, while a nearMiss with `shorterTitle: true` (no confidence field) means a shorter title exists — search the shorter title to confirm ownership
 - `check_library` results don't include storefront/version info — use `get_game_details` for that
 - `list_games` returns `{ total, results }` where results are compact game objects without confidence but with `dateAdded` and `lastPlayedDate` fields; supports filters (`platform`, `installed`, `favorite`, `status`), sort (`title`, `dateAdded`, `lastPlayedDate`, `playTime`), and pagination (`limit`, `offset`)
-- `list_games` `status` filter accepts a string or array of strings (OR logic); matches against `game.Progress` exactly
+- `list_games` `status` filter accepts a string or array of strings (OR logic); matches against `game.Progress` exactly. "No Status" matches an empty `Progress`, as in `get_stats`. A status no game has is an error that lists the valid ones, not an empty result. Same for `random_game`
 - `random_game` returns `{ games, matchPool }` — same compact shape as `list_games` results; `limit` sets how many (default 1), with no repeats; `games` is empty when no matches; shares filter logic with `list_games` via `applyFilters`
 - `search_games`, `list_games` and `random_game` take `hidden`: `exclude` (default), `include` or `only`. `check_library` always finds hidden games, as they're still owned. A hidden game carries `hidden: true` in compact results and nearMisses; the field is left out otherwise
 - `get_stats`, `list_platforms` and `find_duplicates` count hidden games
